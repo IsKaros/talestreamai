@@ -143,18 +143,21 @@ def generate_board(book_id: str):
     if not os.path.exists(storyboard_dir):
         os.makedirs(storyboard_dir)
 
-    # 获取所有章节文件
-    chapter_files = os.listdir(f"data/book/{book_id}/list")
-    # 按文件名排序
-    chapter_files.sort(key=lambda x: int(x.split(".")[0]))
+    # 获取所有章节文件。只要文件名以序号开头即可，例如 1.txt、1.第1章 标题.txt
+    chapter_files = [
+        name
+        for name in os.listdir(f"data/book/{book_id}/list")
+        if name.endswith(".txt") and name.split(".", 1)[0].isdigit()
+    ]
+    chapter_files.sort(key=lambda x: int(x.split(".", 1)[0]))
 
     # 跟踪处理结果
     failed_chapters = []
     skipped_chapters = []
 
     for chapter_file in tqdm(chapter_files):
-        # 获取章节索引
-        index = chapter_file.split(".")[0]
+        # 获取章节索引，忽略序号后面的章节名
+        index = chapter_file.split(".", 1)[0]
         # 检查目标文件是否已存在且有内容
         target_file = f"{storyboard_dir}/{index}.json"
 

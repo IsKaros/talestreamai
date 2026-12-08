@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 import json
 import os
 import re
-from tool import clean_text, extract_chapter_id_and_name
+from tool import clean_text, extract_chapter_id_and_name, chapter_content_filename
 from tqdm import tqdm
 import time
 
@@ -141,7 +141,11 @@ def get_chapter_content(book_id: str) -> str:
                 try:
                     # 创建目录
                     os.makedirs(f"data/book/{book_id}/list", exist_ok=True)
-                    output_filename = f"data/book/{book_id}/list/{index}.txt"
+                    # 序号从 1 开始，章节名只方便辨认，不参与排序
+                    filename = chapter_content_filename(
+                        index + 1, chapter.get("id", ""), chapter.get("name", "")
+                    )
+                    output_filename = f"data/book/{book_id}/list/{filename}"
                     with open(output_filename, "w", encoding="utf-8") as file:
                         for line in novel_content:
                             file.write(line + "\n")
